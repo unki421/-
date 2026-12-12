@@ -27113,6 +27113,21 @@ case DIALOG_FUEL_STATION_BUY_JERRICA:
 
 							mysql_format(mysql, fmt_text, sizeof fmt_text, "UPDATE ownable_cars SET color_1='%d', color_2='%d'  WHERE id='%d' LIMIT 1", color1, color2, idx);
 							mysql_query(mysql, fmt_text, false);
+ 
+							// Keep live vehicle data in sync with the database so unloading cannot restore old colors.
+							new vehicleid = GetPlayerOwnableCar(playerid);
+							if(IsValidVehicle(vehicleid) && GetVehicleData(vehicleid, V_ACTION_TYPE) == VEHICLE_ACTION_TYPE_OWNABLE_CAR)
+							{
+								new car_index = GetVehicleData(vehicleid, V_ACTION_ID);
+								if(car_index >= 0 && car_index < MAX_OWNABLE_CARS && GetOwnableCarData(car_index, OC_SQL_ID) == idx)
+								{
+									ChangeVehicleColor(vehicleid, color1, color2);
+									SetVehicleData(vehicleid, V_COLOR_1, color1);
+									SetVehicleData(vehicleid, V_COLOR_2, color2);
+									SetOwnableCarData(car_index, OC_COLOR_1, color1);
+									SetOwnableCarData(car_index, OC_COLOR_2, color2);
+								}
+							}
 
 						}
 					}
